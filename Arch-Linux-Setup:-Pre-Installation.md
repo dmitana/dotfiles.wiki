@@ -136,6 +136,9 @@ $ fdisk -l
 
 Use [fdisk](https://wiki.archlinux.org/index.php/Fdisk) to modify partition tables, for example <code>fdisk /dev/sd**X**</code>.
 
+### Create the boot partition
+I am currently using EFI system partition from Windows. Once I create it manually, I will add the guide. Now you can check it [here](https://wiki.archlinux.org/index.php/EFI_system_partition#Create_the_partition).
+
 ### Create the partition for LVM
 * Press `n` to add a new partition.
 * **If** prompted, specify the partition type, type `p` to create a primary partition or `e` to create an extended one. There may be up to four primary partitions.
@@ -190,7 +193,18 @@ Mount the file system on the root partition to `/mnt`. Create any remaining moun
 $ mount /dev/vg0/root /mnt
 $ mkdir /mnt/home
 $ mount /dev/vg0/home /mnt/home
+$ mkdir /mnt/boot
+$ mount /dev/sda2 /mnt/boot
 ```
+
+I am using second HDD as a data storage and also Windows as a secondary OS, so I also mount these partitions.
+```bash
+$ mkdir /mnt/data
+$ mkdir /mnt/windows
+$ mount /dev/sdb1 /mnt/data
+$ mount /dev/sda4 /mnt/wwindows
+```
+
 [genfstab](https://git.archlinux.org/arch-install-scripts.git/tree/genfstab.in) will later detect mounted file systems and swap space.
 
 Continue to the [Installation](../Arch-Linux-Setup%3A-Installation).
