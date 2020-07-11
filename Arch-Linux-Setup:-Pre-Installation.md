@@ -49,11 +49,148 @@ $ ls /sys/firmware/efi/efivars
 If the command shows the directory without error, then the system is booted in UEFI mode. If the directory does not exist, the system may be booted in BIOS (or CSM) mode. If the system did not boot in the mode you desired, refer to your motherboard's manual.
 
 ## Connect to the internet
-TODO
+To set up a network connection, go through the following steps:
+1. Ensure your [network interface](https://wiki.archlinux.org/index.php/Network_configuration#Network_interfaces) is listed and enabled, for example with ip-link:
+```bash
+$ ip link
+```
+You should see something like this:
+```bash
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+		link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+2: enp0s30: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc fq_codel state DOWN mode DEFAULT group default qlen 1000
+		link/ether 00:00:00:00:00:00 brd ff:ff:ff:ff:ff:ff
+3: wlp7s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DORMANT group default qlen 1000
+		link/ether 00:00:00:00:00:00 brd ff:ff:ff:ff:ff:ff permaddr 00:00:00:00:00:00
+```
+`enp0s30` is the wired interface
+
+`wlp7s0` is the wireless interface
+
+2. For wireless, make sure the wireless card is not blocked with [rfkill](https://wiki.archlinux.org/index.php/Network_configuration/Wireless#Rfkill_caveat).
+
+Many laptops have a hardware button (or switch) to turn off wireless card, however, the card can also be blocked by kernel. This can be handled by rfkill. To show the current status:
+```bash
+$ rfkill list
+```
+You should see something like this:
+```bash
+0: phy0: Wireless LAN
+	Soft blocked: yes
+	Hard blocked: yes
+```
+If the card is hard-blocked, use the hardware button (switch) to unblock it. If the card is not hard-blocked but soft-blocked, use the following command:
+```bash
+$ rfkill unblock wifi
+```
+
+3. Connect to the network.
+* For ethernet - plug in the cable.
+* For Wi-Fi - authenticate to the wireless network using [iwctl](https://wiki.archlinux.org/index.php/Iwd#iwctl):
+```bash
+# To get an interactive prompt
+$ iwctl
+
+# List all Wi-Fi devices
+[iwd]$ device list
+
+# Scan for networks
+[iwd]$ station device scan
+
+# List all available networks
+[iwd]$ station device get-networks
+
+# Connect to a network
+[iwd]$ station device connect SSID
+```
+
+4. The connection may be verified with `ping`:
+```bash
+$ ping archlinux.org
+```
+
+**Note**: The installation image has `systemd-networkd.service`, `systemd-resolved.service` and `iwd.service` enabled by default. That will not be the case for the installed system.
 
 ## Update the system clock
 Use `timedatectl` to ensure the system clock is accurate:
 ```bash
+# List available timezones
+$ timedatectl list-timezones
+
+# Set timezone
+$ timedatectl set-timezone Europe/Vienna
+
+# Activate network time synchronization
 $ timedatectl set-ntp true
+
+# Check the service status
+$ timedatectl status
 ```
-To check the service status, use `timedatectl status`.
+
+## Partition the disks
+Identify block devices using `lsblk` or `fdisk`.
+```bash
+$ lsblk
+$ fdisk -l
+```
+
+Use [fdisk](https://wiki.archlinux.org/index.php/Fdisk) to modify partition tables, for example <code>fdisk /dev/sd**X**</code>.
+
+### Create the partition for LVM
+* Press `n` to add a new partition.
+* **If** prompted, specify the partition type, type `p` to create a primary partition or `e` to create an extended one. There may be up to four primary partitions.
+* Press `Enter` to select default partition number (e.g. `5` so the full path is `/dev/sda5`).
+* Press `Enter` to select default starting sector.
+* Press `Enter` to select default ending sector or use the `+` symbol to specify a position relative to the start sector measured in sectors, kibibytes (`K`), mebibytes (`M`), gibibytes (`G`), tebibytes (`T`), or pebibytes (`P`); for instance, setting `+2G` as the last sector will specify a point 2GiB after the start sector.
+* Type `30` (Linux LVM) as the partition's type id. If not promted, press `t` to change a partition type, then press `Enter` to select default (latest) partition number and then type `30` as the partition type.
+* Press `w` to write table to disk and exit.
+
+### Create the swap partition
+**Note**: Swap partition may be on a different device than LVM partition.
+* Press `n` to add a new partition.
+* **If** prompted, specify the partition type, type `p` to create a primary partition or `e` to create an extended one. There may be up to four primary partitions.
+* Press `Enter` to select default partition number.
+* Press `Enter` to select default starting sector.
+* Type `+16G` to create a swap of size 16GB (adjust based on your RAM size).
+* Type `19` (Linux swap) as the partition's type id. If not promted, press `t` to change a partition type, then press `Enter` to select default (latest) partition number and then type `19` as the partition type.
+* Press `w` to write table to disk and exit.
+
+### Create physical volume
+```bash
+$ pvcreate /dev/sda5
+```
+
+### Create volume group
+```bash
+$ vgcreate vg0 /dev/sda5
+```
+
+### Create logical volumes
+```bash
+$ lvcreate -L 25G vg0 -n root
+$ lvcreate -L 60G vg0 -n home
+```
+**Note**: Sizes can be adjusted, but left some space in the volume group for [root filesystem snapshots](https://wiki.archlinux.org/index.php/Create_root_filesystem_snapshots_with_LVM). As you can see, I left 5GB unallocated.
+
+## Format the partitions
+```bash
+$ mkfs.ext4 /dev/vg0/root
+$ mkfs.ext4 /dev/vg0/home
+```
+
+Also initialize a swap partition.
+```bash
+$ mkswap /dev/sdX2
+$ swapon /dev/sdX2
+```
+
+## Mount the file systems
+Mount the file system on the root partition to `/mnt`. Create any remaining mount points (such as `/mnt/home`) using `mkdir` and mount their corresponding partitions.
+```bash
+$ mount /dev/vg0/root /mnt
+$ mkdir /mnt/home
+$ mount /dev/vg0/home /mnt/home
+```
+[genfstab](https://git.archlinux.org/arch-install-scripts.git/tree/genfstab.in) will later detect mounted file systems and swap space.
+
+Continue to the [Installation](../Arch-Linux-Setup%3A-Installation).
