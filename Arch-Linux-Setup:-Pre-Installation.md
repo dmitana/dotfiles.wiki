@@ -193,9 +193,11 @@ Mount the file system on the root partition to `/mnt`. Create any remaining moun
 $ mount /dev/vg0/root /mnt
 $ mkdir /mnt/home
 $ mount /dev/vg0/home /mnt/home
-$ mkdir /mnt/boot
-$ mount /dev/sda2 /mnt/boot
+$ mkdir /mnt/efi
+$ mount /dev/sda2 /mnt/efi
 ```
+
+**Warning**: In case of small EFI system partition (Windows 10 creates only 100MB EFI partition) do **not** mount this partition to `/boot`, because there are stored kernel and initramfs files that can be large. In any case, it is better to mount EFI system partition on `/efi`.
 
 I am using second HDD as a data storage and also Windows as a secondary OS, so I also mount these partitions.
 ```bash
@@ -207,4 +209,4 @@ $ mount /dev/sda4 /mnt/wwindows
 
 [genfstab](https://git.archlinux.org/arch-install-scripts.git/tree/genfstab.in) will later detect mounted file systems and swap space.
 
-Continue to the [Installation](../Arch-Linux-Setup%3A-Installation).
+Continue to the [Installation](Arch-Linux-Setup%3A-Installation).
