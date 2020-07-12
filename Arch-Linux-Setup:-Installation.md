@@ -77,7 +77,39 @@ $ passwd
 ```
 
 ### Boot loader
-TODO
+First, install the packages `grub`, `efibootmgr` and `os-prober`: [GRUB](https://wiki.archlinux.org/index.php/GRUB#UEFI_systems) is the bootloader while efibootmgr is used by the GRUB installation script to write boot entries to NVRAM. `os-prober` allows `grub-mkconig` to search for other installed systems and automatically add them to the menu.
+```bash
+$ pacman -S grub efibootmgr os-prober
+```
+
+Execute the following command to install the GRUB EFI application `grubx64.efi` to `esp/EFI/GRUB/` and install its modules to `/boot/grub/x86_64-efi/`.
+```bash
+$ grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=GRUB
+```
+
+If you use LVM for your `/boot` or `/` root partition, make sure that the `lvm` module is preloaded and `root=` [kernel parameter](https://wiki.archlinux.org/index.php/Kernel_parameters) points to the mapped device.
+```bash
+/etc/default/grub
+
+GRUB_PRELOAD_MODULES="... lvm"
+GRUB_CMDLINE_LINUX_DEFAULT="... root=/dev/vg0/root"
+```
+
+Use the grub-mkconfig tool to generate `/boot/grub/grub.cfg`.
+```bash
+$ grub-mkconfig -o /boot/grub/grub.cfg
+```
+
+**Note**: To remove the grub delete `GRUB` from `/efi/EFI/` and [delete a boot entry from NVRAM using `efibootmgr`](https://wiki.gentoo.org/wiki/Efibootmgr#Deleting_a_boot_entry).
+```bash
+$ rm -rf /efi/EFI/GRUB/
+
+# List boot entries to find out Boot000N boot number
+$ efibootmgr -v
+
+# Delete a boot entry
+$ efibootmgr -b <N> -B
+```
 
 ### Reboot
 Exit the chroot environment by typing `exit` or pressing `Ctrl+d`.
@@ -86,4 +118,4 @@ Optionally manually unmount all the partitions with `umount -R /mnt`: this allow
 
 Finally, restart the machine by typing `reboot`: any partitions still mounted will be automatically unmounted by systemd. Remember to remove the installation medium and then login into the new system with the root account.
 
-Continue to [Post-Installation](../Arch-Linux-Setup%3A-Post-Installation)
+Continue to [Post-Installation](Arch-Linux-Setup%3A-Post-Installation)
