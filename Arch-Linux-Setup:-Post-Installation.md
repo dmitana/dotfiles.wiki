@@ -49,11 +49,97 @@ $ cd yay
 $ makepkg -sri
 ```
 
+### Cleaning the package cache
+Install `pacman-contrib` for the `paccache` script.
+```bash
+$ yay -S pacman-contrib
+```
+
+The `paccache` script deletes all cached versions of installed and uninstalled packages, except for the most recent 3, by default.
+```bash
+$ paccache -r
+
+# To retain only one past version
+$ paccache -rk1
+```
+
+Enable and start `paccache.timer` to discard unused packages weekly.
+```bash
+$ sudo systemctl enable --now paccache.timer
+```
+
+Add the `-u/--uninstalled` switch to limit the action of paccache to uninstalled packages. For example to remove all cached versions of uninstalled packages, use the following:
+```bash
+$ paccache -ruk0
+```
+
+To remove also AUR cache use:
+```bash
+$ yay -Sc
+```
+
+**Tip**: To remove unused packages use `yay -S --clean` or `sudo pacman -Rns $(pacman -Qtdq)`.
+
+### Install preferred packages
+#### Terminal
+```bash
+yay -S kitty
+```
+
+#### Python
+`Python` itself should be installed in previous steps, but `pip` is missing, so install it.
+```bash
+$ curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py
+$ python get-pip.py
+$ rm pip.py
+```
+
+#### Docker
+```bash
+$ yay -S docker docker-compose
+$ sudo systemctl enable --now docker
+```
+
+Optionally add yourself to `docker` group to use `docker` as a non-root user. Logout and login to take effect.
+```bash
+$ sudo usermod -aG docker $USER
+```
+
+Optionally move docker's files to `/home` (or somewhere else), because docker images can grow in a size very quickly.
+```bash
+$ sudo systemctl stop docker
+$ sudo mv /var/lib/docker ~/var-lib-docker
+$ sudo ln -s ~/var-lib-docker /var/lib/docker
+$ sudo systemctl start docker
+```
+
+Verify that Docker Engine is installed correctly by running the `hello-world` image. After that remove that worthless container and image.
+```bash
+$ docker run hello-world
+$ docker rm ...
+$ docker rmi hello-world:latest
+```
+
+#### Audio drivers
+```bash
+$ yay -S alsa-utils pulseaudio-alsa pulseaudio-bluetooth pulseaudio pavucontrol
+```
+
+#### Keyring
+```bash
+$ yay -S gnome-keyring
+```
+
+#### Browser
+```bash
+$ yay -S google-chrome ttf-liberation firefox
+```
+
 ## Graphical user interface
 ### Display server
 Install [X](https://wiki.archlinux.org/index.php/Xorg) display server.
 ```bash
-$ yay -S xorg-server xorg-xinit xorg-xrandr xorg-xprop
+$ yay -S xorg-server xorg-xinit xorg-xrandr xorg-xprop xorg-xbacklight
 ```
 
 ### Display drivers
@@ -75,12 +161,22 @@ $ yay -S awesome-git --removemake
 
 Install my `AwesomeWM's` dependencies and other utilities.
 ```bash
-# yay -S compton udiskie network-manager-applet deepin-screenshot xfce4-clipman-plugin autorandr kitty arc-icon-theme acpi
+# yay -S compton udiskie network-manager-applet deepin-screenshot xfce4-clipman-plugin autorandr arc-icon-theme acpi
 ```
-Other dependencies:  `compton`, `udiskie`, `nm-applet`, `xfce4-clipman`, `autorandr`, firefox, `google-chrome`, `tft-liberation-font`, `kitty`, `arc icon theme`, `acpi`, paccache
 
 ### Display manager
-TODO
+A [display manager](https://wiki.archlinux.org/index.php/display_manager), or login manager, is typically a graphical user interface that is displayed at the end of the boot process in place of the default shell.
+
+Install [`sddm`](https://wiki.archlinux.org/index.php/SDDM) DM and enable it.
+```bash
+$ yay -S sddm
+$ sudo systemctl enable sddm
+```
+
+Install a theme.
+```bash
+$ yay -S sddm-theme-sugar-candy-git
+```
 
 ### User directories
 Well-known user directories like Downloads or Music are created by the `xdg-user-dirs-update.service` user service, that is provided by [xdg-user-dirs](https://www.archlinux.org/packages/?name=xdg-user-dirs) and enabled by default upon install. 
@@ -91,9 +187,31 @@ $ xdg-user-dirs-update
 
 Now, install [dotfiles](https://github.com/dmitana/dotfiles-test). After that, come back and finish this setup.
 
-## Multimedia
-### Sound
-Install audio drivers.
-```bash
-$ yay -S alsa-utils pulseaudio-alsa pulseaudio-bluetooth pulseaudio pavucontrol
-```
+**Note**: if there is some problem with AwesomeWM widgets, check theirs [READMES](https://github.com/dmitana/dotfiles-test/tree/master/.config/awesome/widgets).
+
+## Install daily application
+### Media
+`spotify` as a digital music streaming service
+
+### Media editors
+`gimp` as image manipulation program
+
+### Office tools
+TODO
+
+### Communication tools
+`thunderbird` as a e-mail client
+
+`pidgin` as a XMPP client
+
+`slack-desktop` as team communicator
+
+`whatsapp-nativefier-dark` as WhatsApp
+
+### Terminal stuff
+`neofetch` as a command-line system information tool
+
+`cmatrix` as Matrix
+
+### Other tools
+`arandr` as visual front end for XRandR
