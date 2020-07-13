@@ -2,7 +2,7 @@
 
 ## Install essential packages
 ```bash
-$ pacstrap /mnt base linux linux-firmware base-devel less which vim python3 htop ntfs-3g openssh lvm2 dhcpcd netctl iputils iwd iw wpa_supplicant wireless_tools wifi-menu dialog man-db man-pages texinfo
+$ pacstrap /mnt base linux linux-firmware base-devel less which vim tmux python3 htop ntfs-3g openssh lvm2 xclip git wget curl dhcpcd netctl iputils iwd iw wpa_supplicant wireless_tools wifi-menu dialog networkmanager man-db man-pages texinfo
 ```
 
 ## Configure the system
