@@ -189,6 +189,25 @@ Now, install [dotfiles](https://github.com/dmitana/dotfiles-test). After that, c
 
 **Note**: if there is some problem with AwesomeWM widgets, check theirs [READMES](https://github.com/dmitana/dotfiles-test/tree/master/.config/awesome/widgets).
 
+## Bluetooth
+1. Install the [bluez](https://www.archlinux.org/packages/?name=bluez) package, providing the Bluetooth protocol stack.
+2. Install the [bluez-utils](https://www.archlinux.org/packages/?name=bluez-utils) package, providing the `bluetoothctl` utility.
+3. The generic Bluetooth driver is the `btusb` Kernel module. [Check](https://wiki.archlinux.org/index.php/Kernel_module#Obtaining_information) whether that module is loaded. If it's not, then [load](https://wiki.archlinux.org/index.php/Kernel_module#Manual_module_handling) the module.
+4. Start/enable bluetooth.service.
+```bash
+$ yay -S bluez bluez-utils
+$ yay -S enable --now bluetooth
+$ lsmod | grep btusb
+# Optionally load the module
+$ sudo modprobe btusb
+```
+
+Install [Blueman](https://wiki.archlinux.org/index.php/Blueman), a full featured Bluetooth manager.
+```bash
+$ yay -S blueman
+$ blueman-applet
+```
+
 ## Install daily application
 ### Media
 `spotify` as a digital music streaming service
