@@ -111,6 +111,21 @@ $ efibootmgr -v
 $ efibootmgr -b <N> -B
 ```
 
+#### Enable [microcode](https://wiki.archlinux.org/index.php/Microcode) updates.
+For AMD processors, install the `amd-ucode` package.
+
+For Intel processors, install the `intel-ucode` package.
+```bash
+$ yay -S intel-ucode
+```
+
+`grub-mkconfig` will automatically detect the microcode update and configure GRUB appropriately. After installing the microcode package, regenerate the GRUB config to activate loading the microcode update by running:
+```bash
+$ grub-mkconfig -o /boot/grub/grub.cfg
+```
+
+**Note**: `grub-mkconfig` does not add the microcode images to the fallback initramfs boot entry. So add **`/boot/intel-ucode.img`** after `initrd` manually.
+
 ### Reboot
 Exit the chroot environment by typing `exit` or pressing `Ctrl+d`.
 
