@@ -189,6 +189,13 @@ Now, install [dotfiles](https://github.com/dmitana/dotfiles-test). After that, c
 
 **Note**: if there is some problem with AwesomeWM widgets, check theirs [READMES](https://github.com/dmitana/dotfiles-test/tree/master/.config/awesome/widgets).
 
+## Add keyboard layout
+Create a new keyboard layout configuration using [localectl](https://wiki.archlinux.org/index.php/Xorg/Keyboard_configuration#Using_localectl). It will save the configuration in `/etc/X11/xorg.conf.d/00-keyboard.conf`, this file should not be manually edited, because localectl will overwrite the changes on next start.
+```bash
+$ localectl --no-convert set-x11-keymap us,sk pc104 ,qwerty grp:alt_shift_toggle
+```
+After reboot a new keyboard layout will work.
+
 ## Bluetooth
 1. Install the [bluez](https://www.archlinux.org/packages/?name=bluez) package, providing the Bluetooth protocol stack.
 2. Install the [bluez-utils](https://www.archlinux.org/packages/?name=bluez-utils) package, providing the `bluetoothctl` utility.
