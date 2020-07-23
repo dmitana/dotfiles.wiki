@@ -178,6 +178,8 @@ Install a theme.
 $ yay -S sddm-theme-sugar-candy-git
 ```
 
+**Note**: Sddm configuration is set up in the [Dotfiles Optional section](https://github.com/dmitana/dotfiles#optional).
+
 ### User directories
 Well-known user directories like Downloads or Music are created by the `xdg-user-dirs-update.service` user service, that is provided by [xdg-user-dirs](https://www.archlinux.org/packages/?name=xdg-user-dirs) and enabled by default upon install. 
 ```bash
@@ -185,7 +187,8 @@ $ yay -S xdg-user-dirs
 $ xdg-user-dirs-update
 ```
 
-Now, install [dotfiles](https://github.com/dmitana/dotfiles-test). After that, come back and finish this setup.
+### Dotfiles
+Now, install [Dotfiles](https://github.com/dmitana/dotfiles). After that, come back and finish this setup.
 
 **Note**: if there is some problem with AwesomeWM widgets, check theirs [READMES](https://github.com/dmitana/dotfiles-test/tree/master/.config/awesome/widgets).
 
