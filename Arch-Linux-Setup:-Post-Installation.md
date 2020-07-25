@@ -218,6 +218,55 @@ $ yay -S blueman
 $ blueman-applet
 ```
 
+## Root filesystem snapshots
+Such [snapshots](https://wiki.archlinux.org/index.php/Create_root_filesystem_snapshots_with_LVM) can be used for full system backups with minimal downtime or **testing system updates with the option to revert them**.
+
+Create `/etc/systemd/system/mk-lvm-snapshots.service` containing:
+```bash
+[Unit]
+Description=make LVM snapshots
+Requires=local-fs-pre.target
+Wants=local-fs.target
+DefaultDependencies=no
+Conflicts=shutdown.target
+After=local-fs-pre.target
+Before=local-fs.target
+
+[Install]
+WantedBy=make-snapshots.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/lvcreate -l 100%%FREE -n root-snapshot -s /dev/vg0/root
+```
+**Note**: Character `%` have to be escaped in systemd files using another `%`.
+
+Create a new systemd target `/etc/systemd/system/make-snapshots.target`:
+```bash
+[Unit]
+Description=Make Snapshots
+Requires=graphical.target
+```
+
+Enable `mk-lvm-snapshots.service`:
+```bash
+$ sudo systemctl enable mk-lvm-snapshots.service 
+```
+
+Create GRUB menu netry in `/boot/grub/custom.cfg` based on the `/boot/grub/grub.cfg` entry for your normal startup. The kernel command line is extended to start the new `make-snapshots.target`:
+```bash
+### make snapshots ###
+menuentry 'Arch Linux - make snapshots' --class arch --class gnu-linux --class gnu --class os {
+... # copy from /boot/grub/grub.cfg
+        echo    'Loading Linux core repo kernel ...'
+        linux   /boot/vmlinuz-linux root=/dev/vg0/root rw loglevel=3 quiet systemd.unit=make-snapshots.target
+        echo    'Loading initial ramdisk ...'
+        initrd  /boot/intel-ucode.img /boot/initramfs-linux.img
+}
+```
+
+If you want to create root filesystem snapshot e.g. when performing full system update boot `Arch Linux - make snapshots`. If you want to permantly stick to the updates just drop the snapshot with `sudo lvremove /dev/vg0/root-snapshot`. If you want to revert to the snapshotted state issue a `sudo lvconvert --merge /dev/vg0/root-snapshot` for the snapshot. During the next restart of the system (use the default target) the snapshot is merged back into your regular volume. All changes to the volume happened after the snapshot are undone. 
+
 ## Install daily application
 ### Media
 `spotify` as a digital music streaming service
