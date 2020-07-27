@@ -199,6 +199,58 @@ $ localectl --no-convert set-x11-keymap us,sk pc104 ,qwerty grp:alt_shift_toggle
 ```
 After reboot a new keyboard layout will work.
 
+## Fonts
+Install used fonts and some [nerd fonts](https://github.com/ryanoasis/nerd-fonts).
+```bash
+$ yay -S ttf-dejavu ttf-iberation ttf-droid noto-fonts noto-fonts-emoji ttf-mononoki nerd-fonts-mononoki ttf-meslo nerd-fonts-meslo
+```
+
+Enable font presets by creating symbolic links.
+```bash
+$ sudo ln -s /etc/fonts/conf.avail/70-no-bitmaps.conf /etc/fonts/conf.d
+$ sudo ln -s /etc/fonts/conf.avail/10-sub-pixel-rgb.conf /etc/fonts/conf.d
+$ sudo ln -s /etc/fonts/conf.avail/11-lcdfilter-default.conf /etc/fonts/conf.d
+```
+The above will disable embedded bitmap for all fonts, enable sub-pixel RGB rendering, and enable the LCD filter which is designed to reduce colour fringing when subpixel rendering is used.
+
+For font consistency, all applications should be set to use the serif, sans-serif, and monospace aliases, which are mapped to particular fonts by fontconfig.
+
+Create `/etc/fonts/local.conf`.
+```xml
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig>
+    <match>
+        <edit mode="prepend" name="family">
+            <string>MesloLGS</string>
+        </edit>
+    </match>
+    <match target="pattern">
+        <test qual="any" name="family">
+                <string>serif</string>
+        </test>
+        <edit name="family" mode="assign" binding="same">
+                <string>Noto Serif</string>
+        </edit>
+    </match>
+    <match target="pattern">
+        <test qual="any" name="family">
+            <string>sans-serif</string></test>
+        <edit name="family" mode="assign" binding="same">
+                <string>Noto Sans</string>
+        </edit>
+    </match>
+    <match target="pattern">
+        <test qual="any" name="family">
+            <string>monospace</string>
+        </test>
+        <edit name="family" mode="assign" binding="same">
+                <string>Noto Mono</string>
+        </edit>
+    </match>
+</fontconfig>
+```
+
 ## Bluetooth
 1. Install the [bluez](https://www.archlinux.org/packages/?name=bluez) package, providing the Bluetooth protocol stack.
 2. Install the [bluez-utils](https://www.archlinux.org/packages/?name=bluez-utils) package, providing the `bluetoothctl` utility.
