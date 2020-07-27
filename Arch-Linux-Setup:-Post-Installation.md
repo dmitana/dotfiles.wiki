@@ -320,8 +320,13 @@ menuentry 'Arch Linux - make snapshots' --class arch --class gnu-linux --class g
 If you want to create root filesystem snapshot e.g. when performing full system update boot `Arch Linux - make snapshots`. If you want to permantly stick to the updates just drop the snapshot with `sudo lvremove /dev/vg0/root-snapshot`. If you want to revert to the snapshotted state issue a `sudo lvconvert --merge /dev/vg0/root-snapshot` for the snapshot. During the next restart of the system (use the default target) the snapshot is merged back into your regular volume. All changes to the volume happened after the snapshot are undone. 
 
 ## Install daily application
+### File managers
+`vifm` as vi file manager (also install ueberzug for image preview)
+
 ### Media
 `spotify` as a digital music streaming service
+
+`sxiv` as a simple X image viewer
 
 ### Media editors
 `gimp` as image manipulation program
@@ -338,6 +343,11 @@ TODO
 
 `whatsapp-nativefier-dark` as WhatsApp
 
+### Archive tools
+`zip` as zip archive tool
+
+`rar` as rar archive tool
+
 ### Terminal stuff
 `neofetch` as a command-line system information tool
 
@@ -345,3 +355,5 @@ TODO
 
 ### Other tools
 `arandr` as visual front end for XRandR
+
+`zathura`, `zathura-pdf-mupdf` as PDF viewer
