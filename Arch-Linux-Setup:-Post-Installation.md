@@ -323,6 +323,8 @@ If you want to create root filesystem snapshot e.g. when performing full system 
 ### File managers
 `vifm` as vi file manager (also install ueberzug for image preview)
 
+`thunar`, `thunar-archive-plugin` as GUI file manager
+
 ### Media
 `spotify` as a digital music streaming service
 
@@ -347,6 +349,8 @@ TODO
 `zip` as zip archive tool
 
 `rar` as rar archive tool
+
+`xarchiver` as GTK+ front end for managing archives
 
 ### Terminal stuff
 `neofetch` as a command-line system information tool
