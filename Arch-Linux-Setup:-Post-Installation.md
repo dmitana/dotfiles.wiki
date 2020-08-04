@@ -192,6 +192,25 @@ Now, install [Dotfiles](https://github.com/dmitana/dotfiles). After that, come b
 
 **Note**: if there is some problem with AwesomeWM widgets, check theirs [READMES](https://github.com/dmitana/dotfiles-test/tree/master/.config/awesome/widgets).
 
+## Power management
+<!-- TODO: GPU power management -->
+1. Install [TLP](https://wiki.archlinux.org/index.php/TLP) with `tlp-rdw` and optional dependencies.
+```bash
+$ yay -S tlp tlp-rdw ethtool smartmontools
+```
+
+2. Enable `TLP` and `NetworkManager-dispatcher` (for `tlp-rwd`) services.
+```bash
+$ sudo systemctl enable --now tlp.service
+$ sudo systemctl enable --now NetworkManager-dispatcher.service
+```
+
+3. Mask the service `systemd-rfkill.service` and socket `systemd-rfkill.socket` to avoid conflicts and assure proper operation of TLP's radio device switching options.
+```bash
+$ sudo systemctl mask systemd-rfkill.service
+$ sudo systemctl mask systemd-rfkill.socket
+```
+
 ## Add keyboard layout
 Create a new keyboard layout configuration using [localectl](https://wiki.archlinux.org/index.php/Xorg/Keyboard_configuration#Using_localectl). It will save the configuration in `/etc/X11/xorg.conf.d/00-keyboard.conf`, this file should not be manually edited, because localectl will overwrite the changes on next start.
 ```bash
