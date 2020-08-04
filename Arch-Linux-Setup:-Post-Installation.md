@@ -251,6 +251,29 @@ Create `/etc/fonts/local.conf`.
 </fontconfig>
 ```
 
+## GTK3 Theme
+1. Install app for chaging system fonts, icons, themes and cursor themes.
+```bash
+$ yay -S lxappearance-gtk3
+```
+
+2. Instal GTK3 theme, currently my favourite is [Materia Dark Compact](https://github.com/nana-4/materia-theme).
+```bash
+$ yay -S materia-gtk-theme
+```
+
+3. Install icon theme, currently my favourite is [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme).
+```bash
+$ yay -S papirus-icon-theme
+```
+
+4. Install cursor theme, currently my favourite is [Vimix](https://github.com/vinceliuice/Vimix-cursors).
+```bash
+$ yay -S vimix-cusors
+```
+
+5. GTK3 theme, icon theme, fonts and cursor themes can be set in `lxappearance`. If you already have cloned [dotfiles](https://github.com/dmitana/dotfiles), then everything should be set (maybe a reboot is needed).
+
 ## Bluetooth
 1. Install the [bluez](https://www.archlinux.org/packages/?name=bluez) package, providing the Bluetooth protocol stack.
 2. Install the [bluez-utils](https://www.archlinux.org/packages/?name=bluez-utils) package, providing the `bluetoothctl` utility.
@@ -264,7 +287,7 @@ $ lsmod | grep btusb
 $ sudo modprobe btusb
 ```
 
-Install [Blueman](https://wiki.archlinux.org/index.php/Blueman), a full featured Bluetooth manager.
+5. Install [Blueman](https://wiki.archlinux.org/index.php/Blueman), a full featured Bluetooth manager.
 ```bash
 $ yay -S blueman
 $ blueman-applet
