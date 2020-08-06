@@ -361,6 +361,35 @@ menuentry 'Arch Linux - make snapshots' --class arch --class gnu-linux --class g
 
 If you want to create root filesystem snapshot e.g. when performing full system update boot `Arch Linux - make snapshots`. If you want to permantly stick to the updates just drop the snapshot with `sudo lvremove /dev/vg0/root-snapshot`. If you want to revert to the snapshotted state issue a `sudo lvconvert --merge /dev/vg0/root-snapshot` for the snapshot. During the next restart of the system (use the default target) the snapshot is merged back into your regular volume. All changes to the volume happened after the snapshot are undone. 
 
+## Screen locking
+1. Install [slock](https://wiki.archlinux.org/index.php/Slock).
+```bash
+$ yay -S slock
+```
+
+2. Create the following service `/etc/systemd/system/slock@.service` which turns off the monitor and locks the screen before suspend.
+```
+[Unit]
+Description=Lock X session using slock for user %i
+Before=sleep.target
+
+[Service]
+User=%i
+Environment=DISPLAY=:0
+ExecStartPre=/usr/bin/xset dpms force suspend
+ExecStart=/usr/bin/slock
+
+[Install]
+WantedBy=sleep.target
+```
+
+3. Enable it.
+```bash
+$ sudo systemctl enable slock@user.service
+```
+
+**Note**: If you want patches, [download](https://tools.suckless.org/slock/) and install `slock` by hand using `sudo make install`. Before installation, change `user` and `group` in `config.def.h` to `nobody`. Patches can be applied using `patch -p1 < patch -p1 < path/to/patch.diff`. Do not forget to remove `config.h` when patching.
+
 ## Install daily application
 ### File managers
 `vifm` as vi file manager (also install ueberzug for image preview)
