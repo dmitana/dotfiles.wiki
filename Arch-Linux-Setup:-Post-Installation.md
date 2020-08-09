@@ -120,6 +120,12 @@ $ docker rm ...
 $ docker rmi hello-world:latest
 ```
 
+For gpu support install [nvidia-docker](https://github.com/NVIDIA/nvidia-docker). Currently working method is to install `nvidia-container-toolkit`.
+```bash
+$ yay -S nvidia-container-toolkit
+$ sudo systemctl restart docker
+```
+
 #### Audio drivers
 ```bash
 $ yay -S alsa-utils pulseaudio-alsa pulseaudio-bluetooth pulseaudio pavucontrol
