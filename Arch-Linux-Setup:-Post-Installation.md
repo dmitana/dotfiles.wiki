@@ -144,11 +144,20 @@ $ yay -S xorg-server xorg-xinit xorg-xrandr xorg-xprop xorg-xbacklight
 
 ### Display drivers
 #### Intel drivers
+1. Install [intel drivers](https://wiki.archlinux.org/index.php/intel_graphics).
 ```bash
 $ yay -S xf86-video-intel vulkan-intel vulkan-icd-loader mesa
 ```
 
+2. Add intel kernel graphics driver `i915` to initramfs.
+```bash
+$ sudoedit /etc/mkinitcpio.conf
+
+MODULES=(i915 ...)
+```
+
 #### NVIDIA drivers
+Install [NVIDIA drivers](https://wiki.archlinux.org/index.php/NVIDIA).
 ```bash
 $ yay -S nvidia 
 ```
@@ -164,13 +173,50 @@ Install my `AwesomeWM's` dependencies and other utilities.
 # yay -S compton udiskie network-manager-applet deepin-screenshot xfce4-clipman-plugin autorandr arc-icon-theme acpi
 ```
 
+### Splash screen and silent boot
+1. Install [plymouth](https://wiki.archlinux.org/index.php/plymouth#The_kernel_command_line) a flicker-free graphical boot process. It relies on [kernel mode setting](https://wiki.archlinux.org/index.php/Kernel_mode_setting) (KMS) to set the native resolution of the display as early as possible, then provides an eye-candy splash screen leading all the way up to the login manager.
+```bash
+$ yay -S plymouth-git
+```
+
+2. Add `plymouth` to the HOOKS array in mkinitcpio.conf. It must be added after base and udev for it to work:
+```bash
+$ sudoedit /etc/mkinitcpio.conf
+
+HOOKS=(base udev plymouth ...)
+```
+
+3. Set theme, I use [Arch Linux Glow](https://store.kde.org/p/1000032/).
+```bash
+# Install theme
+$ yay -S plymouth-theme-arch-glow
+
+# List all installed plymouth themes
+$ sudo plymouth-set-default-theme -l
+
+# Select a theme and rebuild the initrd
+$ sudo plymouth-set-default-theme -R arch-glow
+```
+
+4. `splash` [has to be appended in the kernel parameters](https://wiki.archlinux.org/index.php/plymouth#The_kernel_command_line) to make `plymouth` works. Other parameters are for [silent boot](https://wiki.archlinux.org/index.php/Silent_boot).
+```bash
+$ sudoedit /etc/default/grub
+
+GRUB_CMDLINE_LINUX_DEFAULT="... quiet splash loglevel=3 rd.udev.log_priority=3 vt.global_cursor_default=0"
+```
+
+5. Recreate grub config.
+```bash
+$ sudo grub-mkconfig -o /boot/grub/grub.cfg
+```
+
 ### Display manager
 A [display manager](https://wiki.archlinux.org/index.php/display_manager), or login manager, is typically a graphical user interface that is displayed at the end of the boot process in place of the default shell.
 
 Install [`sddm`](https://wiki.archlinux.org/index.php/SDDM) DM and enable it.
 ```bash
 $ yay -S sddm
-$ sudo systemctl enable sddm
+$ sudo systemctl enable sddm-plymouth.service
 ```
 
 Install a theme.
