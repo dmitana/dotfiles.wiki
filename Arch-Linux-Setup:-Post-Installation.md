@@ -442,6 +442,24 @@ $ sudo systemctl enable slock@user.service
 
 **Note**: If you want patches, [download](https://tools.suckless.org/slock/) and install `slock` by hand using `sudo make install`. Before installation, change `user` and `group` in `config.def.h` to `nobody`. Patches can be applied using `patch -p1 < patch -p1 < path/to/patch.diff`. Do not forget to remove `config.h` when patching.
 
+## Printing
+1. Install [cups](https://wiki.archlinux.org/index.php/CUPS) package.
+```bash
+$ yay -S cups
+```
+
+2. Enable `org.cups.cupsd.socket`.
+```bash
+$ sudo systemctl enable --now org.cups.cupsd.socker
+```
+
+3. Install [printer drivers](https://wiki.archlinux.org/index.php/CUPS/Printer-specific_problems).
+```bash
+# For HP install hplip and setup a printer
+$ yay -S hplip
+$ hp-setup -i
+```
+
 ## Install daily application
 ### File managers
 `vifm` as vi file manager (also install ueberzug for image preview)
