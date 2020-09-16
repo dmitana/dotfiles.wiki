@@ -176,7 +176,7 @@ $ yay -S awesome-git --removemake
 
 Install my `AwesomeWM's` dependencies and other utilities.
 ```bash
-# yay -S compton udiskie network-manager-applet deepin-screenshot xfce4-clipman-plugin autorandr arc-icon-theme acpi
+# yay -S picom-git udiskie network-manager-applet deepin-screenshot xfce4-clipman-plugin autorandr arc-icon-theme acpi
 ```
 
 ### Splash screen and silent boot
