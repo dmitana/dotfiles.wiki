@@ -471,6 +471,8 @@ $ hp-setup -i
 
 `sxiv` as a simple X image viewer
 
+`mpv` as a media player
+
 ### Media editors
 `gimp` as image manipulation program
 
