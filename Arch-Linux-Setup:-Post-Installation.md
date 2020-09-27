@@ -477,7 +477,7 @@ $ hp-setup -i
 `gimp` as image manipulation program
 
 ### Office tools
-TODO
+`libreoffice-fresh` as a office suite
 
 ### Communication tools
 `thunderbird` as a e-mail client
