@@ -273,7 +273,7 @@ After reboot a new keyboard layout will work.
 ## Fonts
 Install used fonts and some [nerd fonts](https://github.com/ryanoasis/nerd-fonts).
 ```bash
-$ yay -S ttf-dejavu ttf-iberation ttf-droid noto-fonts noto-fonts-emoji ttf-mononoki nerd-fonts-mononoki ttf-meslo nerd-fonts-meslo
+$ yay -S ttf-dejavu ttf-liberation ttf-droid noto-fonts noto-fonts-emoji ttf-mononoki nerd-fonts-mononoki ttf-meslo nerd-fonts-meslo ttf-fira-mono ttf-fira-sans ttf-inconsolata ttf-opensans ttf-roboto ttf-ubuntu-font-family
 ```
 
 Enable font presets by creating symbolic links.
