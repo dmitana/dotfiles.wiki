@@ -126,6 +126,54 @@ $ yay -S nvidia-container-toolkit
 $ sudo systemctl restart docker
 ```
 
+Verify correct installation of `nvidia-container-toolkit` by running a base CUDA container.
+```bash
+$ docker run --rm --gpus all nvidia/cuda:11.0-base nvidia-smi
+```
+
+This should result in a similar console output.
+```bash
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 450.51.06    Driver Version: 450.51.06    CUDA Version: 11.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  Tesla T4            On   | 00000000:00:1E.0 Off |                    0 |
+| N/A   34C    P8     9W /  70W |      0MiB / 15109MiB |      0%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|  No running processes found                                                 |
++-----------------------------------------------------------------------------+
+```
+
+After successful verification you can remove the CUDA image.
+```bash
+$ docker rmi nvidia/cuda:11.0-base
+```
+
+##### `nvidia-container-toolkit` cgroups v2 support
+[Cgroups v2 is the default as of `systemd` v248](https://wiki.archlinux.org/index.php/cgroups#Switching_to_cgroups_v2), but `nvidia-container` doesn't support it yet [[1](https://github.com/NVIDIA/nvidia-docker/issues/1447), [2](https://github.com/NVIDIA/libnvidia-container/issues/111)]. To make GPU support work, you have to force using of cgroups v1 instead of v2.
+
+To do this, add `systemd.unified_cgroup_hierarchy=0` kernel command line parameter to `/etc/default/grub`.
+```bash
+/etc/default/grub
+
+GRUB_CMDLINE_LINUX_DEFAULT="... systemd.unified_cgroup_hierarchy=0"
+```
+
+Don't forget to regenerate grub config `/boot/grub/grub.cfg` using `grub-mkconfig`.
+```bash
+$ grub-mkconfig -o /boot/grub/grub.cfg
+```
+
 #### Audio drivers
 ```bash
 $ yay -S alsa-utils pulseaudio-alsa pulseaudio-bluetooth pulseaudio pavucontrol
