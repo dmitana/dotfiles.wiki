@@ -548,6 +548,8 @@ $ hp-setup -i
 
 `cmatrix` as Matrix
 
+`bat`, `bat-extras`, `prettier` as a cat clone with wings (`prettier` is needed for `prettybat`)
+
 ### Other tools
 `arandr` as visual front end for XRandR
 
