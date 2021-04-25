@@ -550,6 +550,8 @@ $ hp-setup -i
 
 `bat`, `bat-extras`, `prettier` as a cat clone with wings (`prettier` is needed for `prettybat`)
 
+`fzf` as a command-line fuzzy finder
+
 ### Other tools
 `arandr` as visual front end for XRandR
 
