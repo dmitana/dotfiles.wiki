@@ -552,6 +552,8 @@ $ hp-setup -i
 
 `fzf` as a command-line fuzzy finder
 
+`cht.sh-git` as the only cheat sheet you need
+
 ### Other tools
 `arandr` as visual front end for XRandR
 
