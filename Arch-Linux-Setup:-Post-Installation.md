@@ -210,6 +210,11 @@ $ sudoedit /etc/mkinitcpio.conf
 MODULES=(i915 ...)
 ```
 
+3. Regenerate the initramfs for the change to take effect.
+```bash
+$ sudo mkinitcpio -P
+```
+
 #### NVIDIA drivers
 Install [NVIDIA drivers](https://wiki.archlinux.org/index.php/NVIDIA).
 ```bash
@@ -240,7 +245,12 @@ $ sudoedit /etc/mkinitcpio.conf
 HOOKS=(base udev plymouth ...)
 ```
 
-3. Set theme, I use [Arch Linux Glow](https://store.kde.org/p/1000032/).
+4. Regenerate the initramfs for the change to take effect.
+```bash
+$ sudo mkinitcpio -P
+```
+
+5. Set theme, I use [Arch Linux Glow](https://store.kde.org/p/1000032/).
 ```bash
 # Install theme
 $ yay -S plymouth-theme-arch-glow
@@ -252,14 +262,14 @@ $ sudo plymouth-set-default-theme -l
 $ sudo plymouth-set-default-theme -R arch-glow
 ```
 
-4. `splash` [has to be appended in the kernel parameters](https://wiki.archlinux.org/index.php/plymouth#The_kernel_command_line) to make `plymouth` works. Other parameters are for [silent boot](https://wiki.archlinux.org/index.php/Silent_boot).
+6. `splash` [has to be appended in the kernel parameters](https://wiki.archlinux.org/index.php/plymouth#The_kernel_command_line) to make `plymouth` works. Other parameters are for [silent boot](https://wiki.archlinux.org/index.php/Silent_boot).
 ```bash
 $ sudoedit /etc/default/grub
 
 GRUB_CMDLINE_LINUX_DEFAULT="... quiet splash loglevel=3 rd.udev.log_priority=3 vt.global_cursor_default=0"
 ```
 
-5. Recreate grub config.
+7. Recreate grub config.
 ```bash
 $ sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```
