@@ -568,3 +568,5 @@ $ hp-setup -i
 `arandr` as visual front end for XRandR
 
 `zathura`, `zathura-pdf-mupdf` as PDF viewer
+
+`prismatik-psieg` as control to Lightpack devices (ambilight control)
