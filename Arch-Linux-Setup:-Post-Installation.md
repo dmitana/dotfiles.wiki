@@ -33,6 +33,19 @@ $ nmcli device wifi list
 $ nmcli device wifi connect SSID password password
 ```
 
+## Logs management
+Clean systemd logs in `/var/log/journal` manually.
+```bash
+$ sudo journalctl --vacuum-size=50M
+```
+
+Set such limit permanenntly in `/etc/systemd/journald.conf`.
+```bash
+/etc/systemd/journald.conf
+
+SystemMaxUse=50M
+```
+
 ## Package management
 ### Install an AUR helper
 I am using `yay` as an AUR helper.
