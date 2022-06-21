@@ -531,6 +531,38 @@ $ yay -S hplip
 $ hp-setup -i
 ```
 
+## Scanning
+1. Install [sane](https://wiki.archlinux.org/title/SANE) package with drivers.
+```bash
+$ yay -S sane sane airscan ipp-usb
+```
+
+2. Enable and start `ipp-usb.service` to allow using IPP protocol over USB connection.
+```bash
+$ sudo systemctl enable --now ipp-usb.service
+```
+
+3. Install `hplip-plugin` for HP scanner support.
+```bash
+$ yay -S hplip-plugin
+```
+
+4. Check whether `sane` recognizes scanner.
+```bash
+$ scanimage -L
+```
+
+Scanner should be in the output.
+```
+device `v4l:/dev/video0' is a Noname Integrated_Webcam_HD: Integrate virtual device
+device `hpaio:/usb/HP_LaserJet_MFP_M129-M134?serial=VNFYY50649' is a Hewlett-Packard HP_LaserJet_MFP_M129-M134 all-in-one
+```
+
+5. Install [Simple Scan](https://en.wikipedia.org/wiki/Scanner_Access_Now_Easy#Simple_Scan) frontend.
+```bash
+$ yay -S simple-scan
+```
+
 ## Install daily application
 ### File managers
 `vifm` as vi file manager (also install ueberzug for image preview)
