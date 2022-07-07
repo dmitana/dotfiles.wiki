@@ -563,6 +563,30 @@ device `hpaio:/usb/HP_LaserJet_MFP_M129-M134?serial=VNFYY50649' is a Hewlett-Pac
 $ yay -S simple-scan
 ```
 
+## Electronic ID in Slovakia
+1. Install required packages (eID client, web signer, IcedTea, and Java).
+   ```bash
+   $ yay -S eidklient disig-web-signer icedtea-web jre8-openjdk jre8-openjdk-headless java8-openjfx java11-openjfs
+   ```
+
+1. Download and install [D.Launcher](https://www.slovensko.sk/sk/na-stiahnutie).
+   ```bash
+   $ wget https://www.slovensko.sk/static/zep/apps/DLauncher.linux.x86_64.zip
+   $ unzip DLauncher.linux.x86_64.zip
+   $ chmod +x DLauncher.linux.x86_64.run
+   $ ./DLauncher.linux.x86_64.run
+   ```
+
+1. Enable and start `pcscd` service to access the built in card reader.
+   ```bash
+   $ sudo systemctl enable --now pcscd.service
+   ```
+
+1. Start `eID` client via `EAC_MW_klient`.
+
+### References
+* [Using electronic ID on Arch in Slovakia pt.2](https://peterbabic.dev/blog/using-electronic-id-on-arch-in-slovakia-pt2/)
+
 ## Install daily application
 ### File managers
 `vifm` as vi file manager (also install ueberzug for image preview)
