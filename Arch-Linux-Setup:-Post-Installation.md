@@ -633,6 +633,8 @@ $ yay -S simple-scan
 
 `cht.sh-git` as the only cheat sheet you need
 
+`ncdu` as a command-line disk usage manager
+
 ### Other tools
 `arandr` as visual front end for XRandR
 
