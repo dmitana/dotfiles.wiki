@@ -587,6 +587,95 @@ $ yay -S simple-scan
 ### References
 * [Using electronic ID on Arch in Slovakia pt.2](https://peterbabic.dev/blog/using-electronic-id-on-arch-in-slovakia-pt2/)
 
+## Logical volume (LV) extending by adding a new physical volume (PV)
+The extendind consists of these steps:
+
+1. Create a new LVM partition using `fdisk`.
+
+1. Add a new PV for the created LVM partition.
+
+1. Extend VG  and LV.
+
+### Create a new partition for LVM
+1. Use `fdisk` for the appropriate device.
+   ```bash
+   # fdisk /dev/sdX
+   ```
+
+1. Press `n` to add a new partition.
+
+1. **If** prompted, specify the partition type, type `p` to create a primary partition or `e` to create an extended one. There may be up to four primary partitions.
+
+1. Press `Enter` to select default partition number (e.g. `1` so the full path is `/dev/sdX1`).
+
+1. Press `Enter` to select default starting sector.
+
+1. Press `Enter` to select default ending sector or use the `+` symbol to specify a position relative to the start sector measured in sectors, kibibytes (`K`), mebibytes (`M`), gibibytes (`G`), tebibytes (`T`), or pebibytes (`P`); for instance, setting `+2G` as the last sector will specify a point 2GiB after the start sector.
+
+1. Type `43` (Linux LVM) as the partition's type id. If not promted, press `t` to change a partition type, then press `Enter` to select default (latest) partition number and then type `30` as the partition type.
+
+1. Press `w` to write table to disk and exit.
+
+1. Check out whether the partition was created successfuly.
+   ```bash
+   $ lsblk
+   ```
+
+### Add a new PV for the created LVM partition
+1. Check out existing physical volumes.
+   ```bash
+   # pvs
+   ```
+
+1. Create a new PV for the created LVM partition (adjust the partition path). 
+   ```bash
+   # pvcreate /dev/sdX1
+   ```
+
+1. Check out whether the physical volume was created successfuly.
+   ```bash
+   # pvs
+   ```
+
+### Extend VG and LV
+1. Find out the name of the VG that will be extented (LV is in VG that will be extended).
+   ```bash
+   # lvs
+   ```
+
+1. Extend the appropriate VG with the created PV.
+   ```bash
+   # vgextend <VG-name> /dev/sdX1
+   ```
+
+1. Check out whether the VG was extended successfuly.
+   ```bash
+   # vgs
+   ```
+
+1. Extend the approriate LV by the appropriate size (e.g. 5G).
+   ```bash
+   # lvextend -L +5G /dev/<VG-name>/<LV-name>
+   ```
+
+1. Check out whether the LV was extented successfuly.
+   ```bash
+   $ lsblk
+   # pvs
+   # vgs
+   # lvs
+   ```
+
+1. Resize the file system.
+   ```bash
+   # resize2fs /dev/<VG-name>/<LV-name>
+   ```
+
+1. Check out whether the file system was resized successfuly.
+   ```bash
+   $ df -h
+   ```
+
 ## Install daily application
 ### File managers
 `vifm` as vi file manager (also install ueberzug for image preview)
