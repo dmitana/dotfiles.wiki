@@ -357,7 +357,7 @@ The above will disable embedded bitmap for all fonts, enable sub-pixel RGB rende
 
 For font consistency, all applications should be set to use the serif, sans-serif, and monospace aliases, which are mapped to particular fonts by fontconfig.
 
-Create `/etc/fonts/local.conf`.
+Create `/etc/fonts/local.conf`. You can get the actual names of fonts by `fc-list`.
 ```xml
 <?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
