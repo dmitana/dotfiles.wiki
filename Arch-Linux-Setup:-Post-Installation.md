@@ -689,6 +689,8 @@ The extendind consists of these steps:
 
 `mpv` as a media player
 
+`playerctl` as a media players controller
+
 ### Media editors
 `gimp` as image manipulation program
 
