@@ -726,6 +726,9 @@ The extendind consists of these steps:
 
 `ncdu` as a command-line disk usage manager
 
+### VPNs
+`openvpn`, `networkmanager-openvpn` as a OpenVPN client
+
 ### Other tools
 `arandr` as visual front end for XRandR
 
