@@ -678,9 +678,13 @@ The extendind consists of these steps:
 
 ## Install daily application
 ### File managers
-`vifm` as vi file manager (also install ueberzug for image preview)
+`vifm` as vi file manager (also install `ueberzug` for image preview)
 
-`thunar`, `thunar-archive-plugin` as GUI file manager
+`thunar`, as GUI file manager
+
+    * `thunar-archive-plugin`
+    * `tumbler` as a photo thumbnails generator
+    * `ffmpegthumbnailer` as a video thumbnails generaator
 
 ### Media
 `spotify` as a digital music streaming service
