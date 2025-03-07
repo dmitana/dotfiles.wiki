@@ -1,5 +1,7 @@
 # Post-Installation
+
 ## System administration
+
 ### User and groups
 Add new unprivileged user and set his password.
 ```bash
@@ -20,7 +22,7 @@ Uncomment the line.
 Now you can logout and login as a newly created user.
 
 ## Connect to the internet
-Use the previously installed [NetworkManager](https://wiki.archlinux.org/index.php/NetworkManager) to connect to the internet. You should and enable `NetworkManager.service`.
+Use the previously installed [NetworkManager](https://wiki.archlinux.org/index.php/NetworkManager) to connect to the internet. You should start and enable `NetworkManager.service`.
 ```bash
 $ sudo systemctl enable --now NetworkManager
 ```
@@ -30,7 +32,7 @@ $ sudo systemctl enable --now NetworkManager
 After that, list nearby wifi networks and connect to a wifi network.
 ```bash
 $ nmcli device wifi list
-$ nmcli device wifi connect SSID password password
+$ nmcli device wifi connect <SSID> --ask
 ```
 
 ## Logs management
@@ -133,60 +135,6 @@ $ docker rm ...
 $ docker rmi hello-world:latest
 ```
 
-For gpu support install [nvidia-docker](https://github.com/NVIDIA/nvidia-docker). Currently working method is to install `nvidia-container-toolkit`.
-```bash
-$ yay -S nvidia-container-toolkit
-$ sudo systemctl restart docker
-```
-
-Verify correct installation of `nvidia-container-toolkit` by running a base CUDA container.
-```bash
-$ docker run --rm --gpus all nvidia/cuda:11.0-base nvidia-smi
-```
-
-This should result in a similar console output.
-```bash
-+-----------------------------------------------------------------------------+
-| NVIDIA-SMI 450.51.06    Driver Version: 450.51.06    CUDA Version: 11.0     |
-|-------------------------------+----------------------+----------------------+
-| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
-| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
-|                               |                      |               MIG M. |
-|===============================+======================+======================|
-|   0  Tesla T4            On   | 00000000:00:1E.0 Off |                    0 |
-| N/A   34C    P8     9W /  70W |      0MiB / 15109MiB |      0%      Default |
-|                               |                      |                  N/A |
-+-------------------------------+----------------------+----------------------+
-
-+-----------------------------------------------------------------------------+
-| Processes:                                                                  |
-|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
-|        ID   ID                                                   Usage      |
-|=============================================================================|
-|  No running processes found                                                 |
-+-----------------------------------------------------------------------------+
-```
-
-After successful verification you can remove the CUDA image.
-```bash
-$ docker rmi nvidia/cuda:11.0-base
-```
-
-##### `nvidia-container-toolkit` cgroups v2 support
-[Cgroups v2 is the default as of `systemd` v248](https://wiki.archlinux.org/index.php/cgroups#Switching_to_cgroups_v2), but `nvidia-container` doesn't support it yet [[1](https://github.com/NVIDIA/nvidia-docker/issues/1447), [2](https://github.com/NVIDIA/libnvidia-container/issues/111)]. To make GPU support work, you have to force using of cgroups v1 instead of v2.
-
-To do this, add `systemd.unified_cgroup_hierarchy=0` kernel command line parameter to `/etc/default/grub`.
-```bash
-/etc/default/grub
-
-GRUB_CMDLINE_LINUX_DEFAULT="... systemd.unified_cgroup_hierarchy=0"
-```
-
-Don't forget to regenerate grub config `/boot/grub/grub.cfg` using `grub-mkconfig`.
-```bash
-$ grub-mkconfig -o /boot/grub/grub.cfg
-```
-
 #### Audio drivers
 ```bash
 $ yay -S alsa-utils pulseaudio-alsa pulseaudio-bluetooth pulseaudio pavucontrol
@@ -242,7 +190,7 @@ $ yay -S awesome-git --removemake
 
 Install my `AwesomeWM's` dependencies and other utilities.
 ```bash
-# yay -S picom-git udiskie network-manager-applet deepin-screenshot xfce4-clipman-plugin autorandr arc-icon-theme acpi
+$ yay -S picom-git udiskie network-manager-applet xfce4-clipman-plugin autorandr arc-icon-theme acpi xterm
 ```
 
 ### Splash screen and silent boot
@@ -255,7 +203,7 @@ $ yay -S plymouth-git
 ```bash
 $ sudoedit /etc/mkinitcpio.conf
 
-HOOKS=(base udev plymouth ...)
+HOOKS=(base systemd plymouth ...)
 ```
 
 4. Regenerate the initramfs for the change to take effect.
@@ -263,6 +211,7 @@ HOOKS=(base udev plymouth ...)
 $ sudo mkinitcpio -P
 ```
 
+<!-- FIXME: Not in aur anymore  -->
 5. Set theme, I use [Arch Linux Glow](https://store.kde.org/p/1000032/).
 ```bash
 # Install theme
@@ -293,7 +242,7 @@ A [display manager](https://wiki.archlinux.org/index.php/display_manager), or lo
 Install [`sddm`](https://wiki.archlinux.org/index.php/SDDM) DM and enable it.
 ```bash
 $ yay -S sddm
-$ sudo systemctl enable sddm-plymouth.service
+$ sudo systemctl enable sddm.service
 ```
 
 Install a theme.
@@ -310,38 +259,7 @@ $ yay -S xdg-user-dirs
 $ xdg-user-dirs-update
 ```
 
-### Dotfiles
-Now, install [Dotfiles](https://github.com/dmitana/dotfiles). After that, come back and finish this setup.
-
-**Note**: if there is some problem with AwesomeWM widgets, check theirs [READMES](https://github.com/dmitana/dotfiles-test/tree/master/.config/awesome/widgets).
-
-## Power management
-<!-- TODO: GPU power management -->
-1. Install [TLP](https://wiki.archlinux.org/index.php/TLP) with `tlp-rdw` and optional dependencies.
-```bash
-$ yay -S tlp tlp-rdw ethtool smartmontools
-```
-
-2. Enable `TLP` and `NetworkManager-dispatcher` (for `tlp-rwd`) services.
-```bash
-$ sudo systemctl enable --now tlp.service
-$ sudo systemctl enable --now NetworkManager-dispatcher.service
-```
-
-3. Mask the service `systemd-rfkill.service` and socket `systemd-rfkill.socket` to avoid conflicts and assure proper operation of TLP's radio device switching options.
-```bash
-$ sudo systemctl mask systemd-rfkill.service
-$ sudo systemctl mask systemd-rfkill.socket
-```
-
-## Add keyboard layout
-Create a new keyboard layout configuration using [localectl](https://wiki.archlinux.org/index.php/Xorg/Keyboard_configuration#Using_localectl). It will save the configuration in `/etc/X11/xorg.conf.d/00-keyboard.conf`, this file should not be manually edited, because localectl will overwrite the changes on next start.
-```bash
-$ localectl --no-convert set-x11-keymap us,sk pc104 ,qwerty grp:alt_shift_toggle
-```
-After reboot a new keyboard layout will work.
-
-## Fonts
+### Fonts
 Install used fonts and some [nerd fonts](https://github.com/ryanoasis/nerd-fonts).
 ```bash
 $ yay -S ttf-dejavu ttf-liberation ttf-droid noto-fonts noto-fonts-emoji ttf-mononoki nerd-fonts-mononoki ttf-meslo ttf-meslo-nerd ttf-fira-mono ttf-fira-sans ttf-inconsolata ttf-opensans ttf-roboto ttf-ubuntu-font-family
@@ -393,7 +311,14 @@ Create `/etc/fonts/local.conf`. You can get the actual names of fonts by `fc-lis
 </fontconfig>
 ```
 
-## GTK3 Theme
+### Keyboard layout
+Create a new keyboard layout configuration using [localectl](https://wiki.archlinux.org/index.php/Xorg/Keyboard_configuration#Using_localectl). It will save the configuration in `/etc/X11/xorg.conf.d/00-keyboard.conf`, this file should not be manually edited, because localectl will overwrite the changes on next start.
+```bash
+$ localectl --no-convert set-x11-keymap us,sk pc104 ,qwerty grp:alt_shift_toggle
+```
+After reboot a new keyboard layout will work.
+
+### GTK3 Theme
 1. Install app for chaging system fonts, icons, themes and cursor themes.
 ```bash
 $ yay -S lxappearance-gtk3
@@ -415,6 +340,30 @@ $ yay -S vimix-cusors
 ```
 
 5. GTK3 theme, icon theme, fonts and cursor themes can be set in `lxappearance`. If you already have cloned [dotfiles](https://github.com/dmitana/dotfiles), then everything should be set (maybe a reboot is needed).
+
+## Dotfiles
+Now, install [Dotfiles](https://github.com/dmitana/dotfiles). After that, come back and finish this setup.
+
+**Note**: if there is some problem with AwesomeWM widgets, check theirs [READMES](https://github.com/dmitana/dotfiles-test/tree/master/.config/awesome/widgets).
+
+## Power management
+<!-- TODO: Add GPU power management -->
+1. Install [TLP](https://wiki.archlinux.org/index.php/TLP) with `tlp-rdw` and optional dependencies.
+```bash
+$ yay -S tlp tlp-rdw ethtool smartmontools
+```
+
+2. Enable `TLP` and `NetworkManager-dispatcher` (for `tlp-rwd`) services.
+```bash
+$ sudo systemctl enable --now tlp.service
+$ sudo systemctl enable --now NetworkManager-dispatcher.service
+```
+
+3. Mask the service `systemd-rfkill.service` and socket `systemd-rfkill.socket` to avoid conflicts and assure proper operation of TLP's radio device switching options.
+```bash
+$ sudo systemctl mask systemd-rfkill.service
+$ sudo systemctl mask systemd-rfkill.socket
+```
 
 ## Bluetooth
 1. Install the [bluez](https://www.archlinux.org/packages/?name=bluez) package, providing the Bluetooth protocol stack.
@@ -512,6 +461,61 @@ $ sudo systemctl enable slock@user.service
 ```
 
 **Note**: If you want patches, [download](https://tools.suckless.org/slock/) and install `slock` by hand using `sudo make install`. Before installation, change `user` and `group` in `config.def.h` to `nobody`. Patches can be applied using `patch -p1 < patch -p1 < path/to/patch.diff`. Do not forget to remove `config.h` when patching.
+
+## NVIDIA Docker
+For gpu support install [nvidia-docker](https://github.com/NVIDIA/nvidia-docker). Currently working method is to install `nvidia-container-toolkit`.
+```bash
+$ yay -S nvidia-container-toolkit
+$ sudo systemctl restart docker
+```
+
+Verify correct installation of `nvidia-container-toolkit` by running a base CUDA container.
+```bash
+$ docker run --rm --gpus all nvidia/cuda:11.0-base nvidia-smi
+```
+
+This should result in a similar console output.
+```bash
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 450.51.06    Driver Version: 450.51.06    CUDA Version: 11.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  Tesla T4            On   | 00000000:00:1E.0 Off |                    0 |
+| N/A   34C    P8     9W /  70W |      0MiB / 15109MiB |      0%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|  No running processes found                                                 |
++-----------------------------------------------------------------------------+
+```
+
+After successful verification you can remove the CUDA image.
+```bash
+$ docker rmi nvidia/cuda:11.0-base
+```
+
+### `nvidia-container-toolkit` cgroups v2 support
+[Cgroups v2 is the default as of `systemd` v248](https://wiki.archlinux.org/index.php/cgroups#Switching_to_cgroups_v2), but `nvidia-container` doesn't support it yet [[1](https://github.com/NVIDIA/nvidia-docker/issues/1447), [2](https://github.com/NVIDIA/libnvidia-container/issues/111)]. To make GPU support work, you have to force using of cgroups v1 instead of v2.
+
+To do this, add `systemd.unified_cgroup_hierarchy=0` kernel command line parameter to `/etc/default/grub`.
+```bash
+/etc/default/grub
+
+GRUB_CMDLINE_LINUX_DEFAULT="... systemd.unified_cgroup_hierarchy=0"
+```
+
+Don't forget to regenerate grub config `/boot/grub/grub.cfg` using `grub-mkconfig`.
+```bash
+$ grub-mkconfig -o /boot/grub/grub.cfg
+```
 
 ## Printing
 1. Install [cups](https://wiki.archlinux.org/index.php/CUPS) package.
