@@ -336,7 +336,7 @@ $ yay -S papirus-icon-theme
 
 4. Install cursor theme, currently my favourite is [Vimix](https://github.com/vinceliuice/Vimix-cursors).
 ```bash
-$ yay -S vimix-cusors
+$ yay -S vimix-cursors
 ```
 
 5. GTK3 theme, icon theme, fonts and cursor themes can be set in `lxappearance`. If you already have cloned [dotfiles](https://github.com/dmitana/dotfiles), then everything should be set (maybe a reboot is needed).
@@ -372,7 +372,7 @@ $ sudo systemctl mask systemd-rfkill.socket
 4. Start/enable bluetooth.service.
 ```bash
 $ yay -S bluez bluez-utils
-$ yay -S enable --now bluetooth
+$ sudo systemctl enable --now bluetooth
 $ lsmod | grep btusb
 # Optionally load the module
 $ sudo modprobe btusb
@@ -455,7 +455,7 @@ ExecStart=/usr/bin/slock
 WantedBy=sleep.target
 ```
 
-3. Enable it.
+3. Enable for username `user` (change to your username).
 ```bash
 $ sudo systemctl enable slock@user.service
 ```
@@ -712,7 +712,7 @@ The extendind consists of these steps:
 
 `slack-desktop` as team communicator
 
-`whatsapp-nativefier-dark` as WhatsApp
+`whatsapp-for-linux` as WhatsApp
 
 ### Archive tools
 `zip` as zip archive tool
