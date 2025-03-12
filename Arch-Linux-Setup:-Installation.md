@@ -90,12 +90,12 @@ $ pacman -S grub efibootmgr os-prober
 
 If you use LVM for your `/boot` or `/` root partition, make sure that the `lvm` module is preloaded and `root` [kernel parameter](https://wiki.archlinux.org/index.php/Kernel_parameters) points to the mapped device.
 
-If you use [LUKS encryption](https://wiki.archlinux.org/title/Dm-crypt/Encrypting_an_entire_system#Configuring_the_boot_loader_2) set `rd.luks.name` kernel parameter. The `device-UUID` refers to the UUID of the LUKS superblock, in this example it is the UUID of `/dev/nvme0n1p6`, use `lsblk -f` to get the UUID.
+If you use [LUKS encryption](https://wiki.archlinux.org/title/Dm-crypt/Encrypting_an_entire_system#Configuring_the_boot_loader_2) set `rd.*` and `rootflags=*` kernel parameters. The `LUKS-DEVICE-UUID` refers to the UUID of the LUKS superblock, in this example it is the UUID of `/dev/nvme0n1p6`, use `lsblk -f` to get the UUID.
 ```bash
 /etc/default/grub
 
 GRUB_PRELOAD_MODULES="... lvm"
-GRUB_CMDLINE_LINUX_DEFAULT="... rd.luks.name=device-UUID=cryptlvm root=/dev/vg0/root"
+GRUB_CMDLINE_LINUX_DEFAULT="... rd.udev.log_priority=3 vt.global_cursor_default=0 rd.luks.name=<LUKS-DEVICE-UUID>=cryptlvm rd.luks.options=<LUKS-DEVICE-UUID>=timeout=0 rootflags=x-systemd.device-timeout=0 root=/dev/vg0/root"
 GRUB_DISABLE_OS_PROBER=false (uncomment)
 ```
 
@@ -134,8 +134,6 @@ $ pacman -S intel-ucode
 ```bash
 $ grub-mkconfig -o /boot/grub/grub.cfg
 ```
-
-**Note**: `grub-mkconfig` does not add the microcode images to the fallback initramfs boot entry. So add **`/boot/intel-ucode.img`** after `initrd` manually.
 
 ### Reboot
 Exit the chroot environment by typing `exit` or pressing `Ctrl+d`.
