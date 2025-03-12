@@ -180,9 +180,24 @@ Use [fdisk](https://wiki.archlinux.org/index.php/Fdisk) to modify partition
 tables, for example <code>fdisk /dev/sd**X**</code>.
 
 ### Create the EFI partition
-I am currently using EFI system partition from Windows. Once I create it
-manually, I will add the guide. Now you can check it
-[here](https://wiki.archlinux.org/index.php/EFI_system_partition#Create_the_partition).
+You can reuse existing EFI system partion from Windows or [create own EFI
+System
+partion](https://wiki.archlinux.org/index.php/EFI_system_partition#Create_the_partition)
+followingly:
+
+* Press `n` to add a new partition.
+* **If** prompted, specify the partition type, type `p` to create a primary
+partition or `e` to create an extended one. There may be up to four primary
+partitions.
+* Press `Enter` to select default partition number (e.g. `1` so the full path
+is `/dev/nvme0n1p1`).
+* Press `Enter` to select default starting sector.
+* Press `+1G` and `Enter` to create partition with a size of 1GiB (it is
+enought for efi partition).
+* Type `1` (EFI System) as the partition's type id. If not promted,
+press `t` to change a partition type, then press `Enter` to select default
+(latest) partition number and then type `1` as the partition type.
+* Press `w` to write table to disk and exit.
 
 ### Create the boot partition
 * Press `n` to add a new partition.
@@ -282,6 +297,7 @@ As you can see, I left 10GB unallocated.
 ```
 # mkfs.ext4 /dev/vg0/root
 # mkfs.ext4 /dev/vg0/home
+# mkfs.fat -F 32 /dev/nvme0n1p1 # efi partion
 # mkfs.ext4 /dev/nvme0n1p5 # boot partition
 ```
 
