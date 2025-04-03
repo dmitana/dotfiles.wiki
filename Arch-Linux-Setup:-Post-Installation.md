@@ -141,9 +141,15 @@ $ yay -S alsa-utils pulseaudio-alsa pulseaudio-bluetooth pulseaudio pavucontrol
 ```
 
 #### Keyring
+Use gnome-keyring as a [wrapper around
+ssh-agent](https://wiki.archlinux.org/title/GNOME/Keyring#SSH_keys). 
 ```bash
-$ yay -S gnome-keyring
+$ yay -S gnome-keyring gcr-4
+$ systemctl --user enable --now gcr-ssh-agent.socket  # Don't use sude with --user flag
 ```
+After installation and systemd unit enabling and starting log out and log in
+(or reboot) and `SSH_AUTH_SOCK` should be set to `$XDG_RUNTIME_DIR/gcr/ssh` via
+`.zshenv`.
 
 #### Browser
 ```bash
