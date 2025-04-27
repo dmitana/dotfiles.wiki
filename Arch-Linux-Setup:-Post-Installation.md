@@ -592,6 +592,11 @@ $ yay -S simple-scan
    $ sudo systemctl enable --now pcscd.service
    ```
 
+1. Create a file `~/.config/icedtea-web/deployment.properties` with the following content.
+   ```bash
+   deployment.jre.dir=/usr/lib/jvm/java-8-openjdk
+   ```
+
 1. Start `eID` client via `EAC_MW_klient`.
 
 ### References
