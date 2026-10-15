@@ -199,6 +199,9 @@ Install my `AwesomeWM's` dependencies and other utilities.
 $ yay -S picom-git udiskie network-manager-applet xfce4-clipman-plugin autorandr arc-icon-theme acpi xterm
 ```
 
+**Note**: the authoritative list of the AwesomeWM config's runtime dependencies is in the
+[dotfiles-awesome README](https://github.com/dmitana/dotfiles-awesome#dependencies) (private repo).
+
 ### Splash screen and silent boot
 1. Install [plymouth](https://wiki.archlinux.org/index.php/plymouth#The_kernel_command_line) a flicker-free graphical boot process. It relies on [kernel mode setting](https://wiki.archlinux.org/index.php/Kernel_mode_setting) (KMS) to set the native resolution of the display as early as possible, then provides an eye-candy splash screen leading all the way up to the login manager.
 ```bash
@@ -350,7 +353,7 @@ $ yay -S vimix-cursors
 ## Dotfiles
 Now, install [Dotfiles](https://github.com/dmitana/dotfiles). After that, come back and finish this setup.
 
-**Note**: if there is some problem with AwesomeWM widgets, check theirs [READMES](https://github.com/dmitana/dotfiles-test/tree/master/.config/awesome/widgets).
+**Note**: the AwesomeWM config is installed by `dots-awesome-install` (Dotfiles README, step 10). If there is a problem with its widgets, check the [dotfiles-awesome README](https://github.com/dmitana/dotfiles-awesome) (private repo).
 
 ## Power management
 <!-- TODO: Add GPU power management -->
