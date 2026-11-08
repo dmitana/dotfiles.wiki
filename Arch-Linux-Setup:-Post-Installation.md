@@ -356,23 +356,33 @@ Now, install [Dotfiles](https://github.com/dmitana/dotfiles). After that, come b
 **Note**: the AwesomeWM config is installed by `dots-awesome-install` (Dotfiles README, step 10). If there is a problem with its widgets, check the [dotfiles-awesome README](https://github.com/dmitana/dotfiles-awesome) (private repo).
 
 ## Power management
-<!-- TODO: Add GPU power management -->
-1. Install [TLP](https://wiki.archlinux.org/index.php/TLP) with `tlp-rdw` and optional dependencies.
+Measured on the Legion 7 16IRX9: ~50 W → ~20 W on battery at office load. Do **not** install Deepin (or `deepin-screen-recorder`, which pulls it in): its `deepin-power-control` rewrites TLP with a `performance` profile on every boot.
+
+1. Install [TLP](https://wiki.archlinux.org/index.php/TLP) and its optional dependencies.
 ```bash
-$ yay -S tlp tlp-rdw ethtool smartmontools
+$ yay -S tlp ethtool smartmontools
 ```
 
-2. Enable `TLP` and `NetworkManager-dispatcher` (for `tlp-rwd`) services.
+2. Link the battery profile from the dotfiles (governor `powersave`, EPP `balance_power`, ASPM `powersupersave`, runtime PM `auto`, Wi-Fi power save, NMI watchdog off, platform profile `low-power` on battery / `balanced` on AC). Fn+Q overrides the platform profile (blue = `low-power`, white = `balanced`, red = `performance`) until the next charger plug/unplug, when TLP applies its value again.
+```bash
+$ sudo ln -s ~/etc/tlp/50-battery.conf /etc/tlp.d/50-battery.conf
+```
+
+3. Enable `TLP` and mask `systemd-rfkill` to avoid conflicts with TLP's radio switching.
 ```bash
 $ sudo systemctl enable --now tlp.service
-$ sudo systemctl enable --now NetworkManager-dispatcher.service
+$ sudo systemctl mask systemd-rfkill.service systemd-rfkill.socket
 ```
 
-3. Mask the service `systemd-rfkill.service` and socket `systemd-rfkill.socket` to avoid conflicts and assure proper operation of TLP's radio device switching options.
+4. GPU: `nvidia-open` enables fine-grained runtime D3 by default, so the dGPU powers off when unused (~7 W). Keep `nvidia-persistenced` disabled, and check with sysfs, not `nvidia-smi` (which wakes the GPU).
 ```bash
-$ sudo systemctl mask systemd-rfkill.service
-$ sudo systemctl mask systemd-rfkill.socket
+$ sudo systemctl disable --now nvidia-persistenced.service
+$ cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status   # suspended
 ```
+
+5. The panel switches to 60 Hz on battery via `~/.local/bin/panel-refresh` (started from AwesomeWM autostart).
+
+6. Measure with `power-measure [seconds]` on battery. Lenovo conservation mode keeps the battery at ~80 %; before a trip run `sudo tlp fullcharge`.
 
 ## Bluetooth
 1. Install the [bluez](https://www.archlinux.org/packages/?name=bluez) package, providing the Bluetooth protocol stack.
