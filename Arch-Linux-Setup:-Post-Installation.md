@@ -363,9 +363,10 @@ Measured on the Legion 7 16IRX9: ~50 W → ~20 W on battery at office load. Do *
 $ yay -S tlp ethtool smartmontools
 ```
 
-2. Link the battery profile from the dotfiles (governor `powersave`, EPP `balance_power`, ASPM `powersupersave`, runtime PM `auto`, Wi-Fi power save, NMI watchdog off, platform profile `low-power` on battery / `balanced` on AC). Fn+Q overrides the platform profile (blue = `low-power`, white = `balanced`, red = `performance`) until the next charger plug/unplug, when TLP applies its value again.
+2. Copy the battery profile from the dotfiles (governor `powersave`, EPP `balance_power`, ASPM `powersupersave`, runtime PM `auto`, Wi-Fi power save, NMI watchdog off, platform profile `low-power` on battery / `balanced` on AC). Fn+Q overrides the platform profile (blue = `low-power`, white = `balanced`, red = `performance`) until the next charger plug/unplug, when TLP applies its value again. Do not symlink it: `tlp.service` runs with `ProtectHome=yes` and silently ignores a link into `/home` at boot. Copy it again after every change.
 ```bash
-$ sudo ln -s ~/etc/tlp/50-battery.conf /etc/tlp.d/50-battery.conf
+$ sudo install -m644 ~/etc/tlp/50-battery.conf /etc/tlp.d/50-battery.conf
+$ sudo tlp start
 ```
 
 3. Enable `TLP` and mask `systemd-rfkill` to avoid conflicts with TLP's radio switching.
