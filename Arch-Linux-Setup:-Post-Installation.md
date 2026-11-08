@@ -182,6 +182,12 @@ MODULES=(i915 ...)
 $ sudo mkinitcpio -P
 ```
 
+4. Install the [VA-API](https://wiki.archlinux.org/title/Hardware_video_acceleration) driver for hardware video decode/encode on the iGPU (H.264, VP9, AV1) and check it.
+```bash
+$ yay -S intel-media-driver libva-utils
+$ vainfo   # Driver version: Intel iHD driver ...
+```
+
 #### NVIDIA drivers
 Install [NVIDIA drivers](https://wiki.archlinux.org/index.php/NVIDIA).
 ```bash
@@ -384,6 +390,8 @@ $ cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status   # suspended
 5. The panel switches to 60 Hz on battery via `~/.local/bin/panel-refresh` (started from AwesomeWM autostart).
 
 6. Measure with `power-measure [seconds]` on battery. Lenovo conservation mode keeps the battery at ~80 %; before a trip run `sudo tlp fullcharge`.
+
+7. Chrome decodes video on the iGPU via VA-API (needs the driver from [Intel drivers](#intel-drivers)). The flags live in `~/.config/chrome-flags.conf` (tracked in the dotfiles); on this hybrid Intel+NVIDIA laptop it must also point VA-API at the iGPU render node, otherwise Chrome skips the NVIDIA node and silently falls back to software decode. Fully restart Chrome after a change and verify: `chrome://gpu` → "Video Acceleration Information" lists decode profiles, and `chrome://media-internals` shows `VaapiVideoDecoder` for a playing video. Chrome on Linux has no Energy Saver.
 
 ## Bluetooth
 1. Install the [bluez](https://www.archlinux.org/packages/?name=bluez) package, providing the Bluetooth protocol stack.
